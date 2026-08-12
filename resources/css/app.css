@@ -1,0 +1,38 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* Base & Tokens */
+@import './design-system/tokens/variables.css';
+@import './design-system/base/typography.css';
+
+/* Themes */
+@import './design-system/themes/light.css';
+@import './design-system/themes/dark.css';
+
+/* Layouts */
+@import './design-system/layouts/sidebar.css';
+@import './design-system/layouts/topbar.css';
+@import './design-system/layouts/bottom-nav.css';
+
+/* Components */
+@import './design-system/components/buttons.css';
+@import './design-system/components/cards.css';
+@import './design-system/components/inputs.css';
+@import './design-system/components/badges.css';
+@import './design-system/components/alerts.css';
+@import './design-system/components/tables.css';
+@import './design-system/components/modals.css';
+@import './design-system/components/loaders.css';
+
+/* Animations */
+@import './design-system/animations/transitions.css';
+
+main,
+.main-content {
+  margin-left: var(--sidebar-width, 260px);
+  padding-top: calc(64px + 1.5rem); /* Hauteur de la topbar (64px) + marge d'aération (24px) */
+  padding-left: 2rem;
+  padding-right: 2rem;
+  padding-bottom: 2rem;
+}

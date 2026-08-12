@@ -1,0 +1,13 @@
+.alert-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+  font-size: var(--font-body);
+  color: var(--text-primary);
+}
+
+.alert-icon-warning {
+  color: var(--kpi-amber);
+  flex-shrink: 0;
+}

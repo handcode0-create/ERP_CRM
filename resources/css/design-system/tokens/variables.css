@@ -1,0 +1,62 @@
+:root {
+  --bg-base: #F5F6FA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-sidebar: #F2F1EC;
+
+  --brand-gold: #C59B27;
+  --brand-gold-hover: #A8821F;
+  --brand-navy: #0F172A;
+
+  --kpi-blue: #3B82F6;
+  --kpi-blue-bg: #EFF6FF;
+  --kpi-orange: #F97316;
+  --kpi-orange-bg: #FFF7ED;
+  --kpi-green: #10B981;
+  --kpi-green-bg: #ECFDF5;
+  --kpi-purple: #8B5CF6;
+  --kpi-purple-bg: #F5F3FF;
+  --kpi-amber: #D97706;
+  --kpi-amber-bg: #FFFBEB;
+  --kpi-red: #EF4444;
+  --kpi-red-bg: #FEF2F2;
+
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --text-tertiary: #94A3B8;
+  --text-muted: #CBD5E1;
+
+  --border-subtle: #E2E8F0;
+  --border-medium: #CBD5E1;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0px 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-dropdown: 0px 10px 25px -5px rgba(0, 0, 0, 0.1);
+  --shadow-fab: 0px 10px 20px rgba(0, 0, 0, 0.15);
+
+  [x-cloak] { display: none !important; }
+}
+
+[data-theme="dark"] {
+  --bg-base: #0B0F19;
+  --bg-surface: #111827;
+  --bg-elevated: #1F2937;
+  --bg-sidebar: #111827;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
+  --text-muted: #475569;
+
+  --border-subtle: #1F2937;
+  --border-medium: #374151;
+
+  --shadow-card: 0px 4px 16px rgba(0, 0, 0, 0.4);
+}

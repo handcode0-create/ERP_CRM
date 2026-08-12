@@ -1,0 +1,64 @@
+.input-search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 420px;
+}
+
+.input-search {
+  width: 100%;
+  height: 40px;
+  padding-left: 2.5rem;
+  padding-right: 3rem;
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-family-base);
+  font-size: var(--font-body);
+  color: var(--text-primary);
+  outline: none;
+  transition: all var(--duration-fast) var(--ease-in-out);
+}
+
+.input-search:focus {
+  border-color: var(--brand-gold);
+  background-color: var(--bg-surface);
+}
+
+.input-search-icon {
+  position: absolute;
+  left: 0.875rem;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.input-search-shortcut {
+  position: absolute;
+  right: 0.75rem;
+  padding: 2px 6px;
+  font-size: var(--font-micro);
+  font-weight: 600;
+  color: var(--text-tertiary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+}
+
+.input-field {
+  width: 100%;
+  height: 44px;
+  padding: 0 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-base);
+  font-size: var(--font-body);
+  color: var(--text-primary);
+  transition: border-color var(--duration-fast) var(--ease-in-out);
+}
+
+.input-field:focus {
+  border-color: var(--brand-gold);
+  outline: none;
+}

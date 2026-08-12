@@ -1,0 +1,46 @@
+[data-theme="dark"] {
+  /* Arrière-plans principaux */
+  --bg-base: #0B101D;
+  --bg-surface: #151C2C;
+  --bg-elevated: #1E293B;
+  --bg-sidebar: #121826;
+
+  /* Couleurs de Marque & Accent Gold */
+  --brand-gold: #D4AF37;
+  --brand-gold-hover: #E5C158;
+  --brand-navy: #F8FAFC;
+
+  /* Textes */
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
+  --text-muted: #334155;
+
+  /* Bordures */
+  --border-subtle: #1E293B;
+  --border-medium: #334155;
+
+  /* Blocs KPI & Icônes */
+  --kpi-blue: #60A5FA;
+  --kpi-blue-bg: rgba(59, 130, 246, 0.15);
+  
+  --kpi-orange: #FB923C;
+  --kpi-orange-bg: rgba(249, 115, 22, 0.15);
+  
+  --kpi-green: #34D399;
+  --kpi-green-bg: rgba(16, 185, 129, 0.15);
+  
+  --kpi-purple: #A78BFA;
+  --kpi-purple-bg: rgba(139, 92, 246, 0.15);
+
+  --kpi-amber: #FBBF24;
+  --kpi-amber-bg: rgba(217, 119, 6, 0.15);
+
+  --kpi-red: #F87171;
+  --kpi-red-bg: rgba(239, 68, 68, 0.15);
+
+  /* Ombres Portées */
+  --shadow-card: 0px 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-dropdown: 0px 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-fab: 0px 8px 25px rgba(0, 0, 0, 0.5);
+}

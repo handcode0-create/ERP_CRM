@@ -1,0 +1,27 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-small);
+  font-weight: 500;
+}
+
+.status-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+}
+
+.status-available { background-color: var(--kpi-green-bg); color: var(--kpi-green); }
+.status-available .status-badge-dot { background-color: var(--kpi-green); }
+
+.status-occupied { background-color: var(--kpi-blue-bg); color: var(--kpi-blue); }
+.status-occupied .status-badge-dot { background-color: var(--kpi-blue); }
+
+.status-cleaning { background-color: var(--kpi-amber-bg); color: var(--kpi-amber); }
+.status-cleaning .status-badge-dot { background-color: var(--kpi-amber); }
+
+.status-maintenance { background-color: var(--kpi-red-bg); color: var(--kpi-red); }
+.status-maintenance .status-badge-dot { background-color: var(--kpi-red); }

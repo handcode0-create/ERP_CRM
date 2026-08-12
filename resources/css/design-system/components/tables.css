@@ -1,0 +1,35 @@
+.planning-grid {
+  display: grid;
+  grid-template-columns: 140px repeat(7, 1fr);
+  gap: 1px;
+  background-color: var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.planning-cell {
+  background-color: var(--bg-surface);
+  padding: var(--space-sm);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-size: var(--font-small);
+}
+
+.planning-cell-header {
+  font-weight: 600;
+  color: var(--text-secondary);
+  background-color: var(--bg-elevated);
+}
+
+.planning-slot {
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: var(--font-micro);
+  font-weight: 500;
+}
+
+.planning-slot-green { background-color: var(--kpi-green-bg); color: var(--kpi-green); }
+.planning-slot-blue { background-color: var(--kpi-blue-bg); color: var(--kpi-blue); }
+.planning-slot-amber { background-color: var(--kpi-amber-bg); color: var(--kpi-amber); }
+.planning-slot-red { background-color: var(--kpi-red-bg); color: var(--kpi-red); }
