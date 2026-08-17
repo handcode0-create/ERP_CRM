@@ -44,12 +44,16 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
             return view('admin.reservations-index');
         })->name('reservations.index');
     // Planning / Calendrier
-    Route::get('/planning', [App\Http\Controllers\Admin\StayController::class, 'planning'])->name('planning.index');
+    Route::get('/planning', [App\Http\Controllers\Admin\PlanningController::class, 'index'])->name('planning.index');
 
     // ==========================================
     // 1. GESTION DES CHAMBRES & CONFIGURATION
     // ==========================================
-    Route::resource('rooms', App\Http\Controllers\Admin\RoomController::class)->names('rooms');
+    // Page "Chambres" : composant Livewire full-page (même pattern que Réservations),
+    // le RoomController classique n'existe pas et n'est pas nécessaire ici.
+    Route::get('/rooms', function () {
+            return view('admin.rooms-index');
+        })->name('rooms.index');
     Route::resource('room-types', App\Http\Controllers\Admin\RoomTypeController::class);
     Route::resource('room-prices', App\Http\Controllers\Admin\RoomPriceController::class);
     Route::resource('amenities', App\Http\Controllers\Admin\AmenityController::class);

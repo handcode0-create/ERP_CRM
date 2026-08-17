@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire; // <--- Ajouter cet import
 use App\Http\Livewire\ReservationManager; // <--- Ajouter cet import
+use App\Http\Livewire\RoomManager; // <--- Ajouter cet import
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,7 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Enregistrement explicite du composant Livewire
+        // Enregistrement explicite des composants Livewire
         Livewire::component('reservation-manager', ReservationManager::class);
+        Livewire::component('room-manager', RoomManager::class);
     }
 }

@@ -488,63 +488,77 @@
     @endif
 
     <!-- Modale de Création Rapide -->
-    <div id="reservationModal" wire:ignore.self class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 hidden animate-fade-in" role="dialog" aria-modal="true">
-        <div class="card rounded-2xl shadow-2xl w-full max-w-2xl p-6 overflow-y-auto max-h-[90vh] animate-slide-up mx-4" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);">
-            <div class="flex justify-between items-center pb-3 border-b" style="border-color: var(--border-subtle);">
-                <h3 class="text-xl font-bold">Nouvelle Réservation</h3>
-                <button type="button" onclick="closeReservationModal()" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">&times;</button>
-            </div>
-            <form wire:submit.prevent="storeReservation" class="space-y-4 mt-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium mb-1">Nom *</label>
-                        <input type="text" wire:model.defer="lastName" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium mb-1">Prénoms *</label>
-                        <input type="text" wire:model.defer="firstName" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
-                    </div>
+        <div id="reservationModal" wire:ignore.self class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 hidden animate-fade-in" role="dialog" aria-modal="true">
+            <div class="card rounded-2xl shadow-2xl w-full max-w-2xl p-6 overflow-y-auto max-h-[90vh] animate-slide-up mx-4" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                <div class="flex justify-between items-center pb-3 border-b" style="border-color: var(--border-subtle);">
+                    <h3 class="text-xl font-bold">Nouvelle Réservation</h3>
+                    <button type="button" onclick="closeReservationModal()" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">&times;</button>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium mb-1">Téléphone *</label>
-                        <input type="tel" wire:model.defer="phone" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium mb-1">Chambre *</label>
-                        <select wire:model.live="roomId" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
-                            <option value="">-- Sélectionner --</option>
-                            @foreach($rooms as $room)
-                                <option value="{{ $room->id }}">Chambre #{{ $room->room_number }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium mb-1">Date d'Arrivée *</label>
-                        <input type="date" wire:model.live="checkInDate" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium mb-1">Date de Départ *</label>
-                        <input type="date" wire:model.live="checkOutDate" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
-                    </div>
-                </div>
-                <div class="flex justify-end space-x-3 pt-4 border-t" style="border-color: var(--border-subtle);">
-                    <button type="button" onclick="closeReservationModal()" class="btn btn-secondary">Annuler</button>
-                    <button type="submit" class="btn btn-primary">Enregistrer</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
-    <script>
-        function openReservationModal() {
-            document.getElementById('reservationModal').classList.remove('hidden');
-        }
-        function closeReservationModal() {
-            document.getElementById('reservationModal').classList.add('hidden');
-        }
-        window.addEventListener('close-reservation-modal', event => { closeReservationModal(); });
-    </script>
-</div>
+                <!-- Affichage d'erreur globale de la modale -->
+                @error('general')
+                    <div class="mt-3 p-3 text-xs font-semibold rounded-lg bg-red-500/10 text-red-500 border border-red-500/20">
+                        {{ $message }}
+                    </div>
+                @enderror
+
+                <form wire:submit.prevent="storeReservation" class="space-y-4 mt-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Nom *</label>
+                            <input type="text" wire:model="lastName" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            @error('lastName') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Prénoms *</label>
+                            <input type="text" wire:model="firstName" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            @error('firstName') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Téléphone *</label>
+                            <input type="tel" wire:model="phone" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            @error('phone') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Chambre *</label>
+                            <select wire:model.live="roomId" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                                <option value="">-- Sélectionner --</option>
+                                @foreach($rooms as $room)
+                                    <option value="{{ $room->id }}">Chambre #{{ $room->room_number }}</option>
+                                @endforeach
+                            </select>
+                            @error('roomId') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Date d'Arrivée *</label>
+                            <input type="date" wire:model.live="checkInDate" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            @error('checkInDate') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Date de Départ *</label>
+                            <input type="date" wire:model.live="checkOutDate" class="w-full rounded-md p-2 outline-none" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            @error('checkOutDate') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 pt-4 border-t" style="border-color: var(--border-subtle);">
+                        <button type="button" onclick="closeReservationModal()" class="btn btn-secondary">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            function openReservationModal() {
+                document.getElementById('reservationModal').classList.remove('hidden');
+            }
+            function closeReservationModal() {
+                document.getElementById('reservationModal').classList.add('hidden');
+            }
+            window.addEventListener('close-reservation-modal', event => { closeReservationModal(); });
+        </script>
+    </div>
