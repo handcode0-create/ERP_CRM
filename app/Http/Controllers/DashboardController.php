@@ -8,9 +8,35 @@ use App\Models\Stay;
 use App\Models\Payment;
 use App\Models\Invoice;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
 {
+    /**
+     * Mapping des synonymes de statuts de chambre vers un bucket normalisé.
+     *
+     * ⚠️ IMPORTANT : ceci est une rustine défensive tant que l'enum exact de
+     * `rooms.status` en base n'est pas confirmé. Idéalement, une fois l'enum
+     * réel vérifié (SHOW COLUMNS FROM rooms LIKE 'status'), ce mapping doit
+     * être réduit aux seules valeurs réellement utilisées, et le bucket
+     * "unknown" doit toujours rester vide en usage normal.
+     */
+    private const STATUS_MAP = [
+        'available'      => 'available',
+        'disponible'     => 'available',
+        'occupied'       => 'occupied',
+        'occupee'        => 'occupied',
+        'occupée'        => 'occupied',
+        'cleaning'       => 'cleaning',
+        'en_nettoyage'   => 'cleaning',
+        'nettoyage'      => 'cleaning',
+        'maintenance'    => 'maintenance',
+        'out_of_order'   => 'out_of_service',
+        'out_of_service' => 'out_of_service',
+        'hors_service'   => 'out_of_service',
+        'oos'            => 'out_of_service',
+    ];
+
     public function index()
     {
         $today = Carbon::today();
@@ -37,12 +63,35 @@ class DashboardController extends Controller
             ->count();
 
         $activeRoomsCount = Room::where('is_active', true)->count();
-        $occupiedRoomsCount = Room::where('status', 'occupied')->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Chambres réellement occupées — SOURCE UNIQUE : rooms.status
+        |--------------------------------------------------------------------------
+        | ⚠️ Changement important : on ne dérive plus l'occupation depuis la table
+        | `stays`. Avant, ce calcul dynamique pouvait diverger de `rooms.status`
+        | (le statut affiché/géré manuellement sur /admin/rooms via RoomManager),
+        | ce qui produisait des chiffres incohérents entre le dashboard et la
+        | page Chambres (ex: 50% vs 20% d'occupation pour les mêmes données).
+        |
+        | Désormais rooms.status est LA source de vérité pour l'état courant
+        | d'une chambre (disponible / occupée / nettoyage / maintenance / hors
+        | service). La table `stays` reste utilisée ailleurs (planning, arrivées/
+        | départs, historique des séjours) mais plus pour compter l'occupation
+        | actuelle des chambres.
+        */
+        $occupiedRoomsCount = Room::where('is_active', true)
+            ->where('status', 'occupied')
+            ->count();
+
         $occupancyRate = $activeRoomsCount > 0
             ? round(($occupiedRoomsCount / $activeRoomsCount) * 100)
             : 0;
 
-        // Occupation d'hier (approximation via les séjours actifs à cette date)
+        // Occupation d'hier : rooms.status n'a pas d'historique, donc on garde
+        // une approximation via les séjours actifs à cette date pour la
+        // tendance uniquement (flèche +/- %). Le chiffre du jour, affiché en
+        // grand, reste lui basé exclusivement sur rooms.status ci-dessus.
         $occupiedYesterdayCount = Stay::whereDate('actual_check_in', '<=', $yesterday)
             ->where(function ($q) use ($yesterday) {
                 $q->whereNull('actual_check_out')->orWhereDate('actual_check_out', '>=', $yesterday);
@@ -86,17 +135,92 @@ class DashboardController extends Controller
         ];
 
         // -----------------------------------------------------------------
-        // 2. Statut des chambres
+        // 2. STATUT RÉEL DES CHAMBRES — comptage explicite (pas de soustraction)
         // -----------------------------------------------------------------
+        //
+        // Ancienne approche (buguée) : available = total - occupied - cleaning
+        //                                          - maintenance - out_of_order
+        // Problème : si une seule chambre avait un statut ne matchant AUCUN
+        // des filtres explicites (ex: enum réel = "out_of_service" alors que
+        // le filtre cherchait "out_of_order"), elle disparaissait de tous les
+        // compteurs négatifs et "fuitait" silencieusement vers "disponible".
+        //
+        // Nouvelle approche : on classe CHAQUE chambre active non-occupée
+        // dans un bucket explicite via STATUS_MAP. Toute valeur de statut non
+        // reconnue tombe dans "unknown" — jamais dans "available" par défaut.
+
+        $totalRooms = Room::where('is_active', true)->count();
+
+        $allActiveRooms = Room::where('is_active', true)->get(['id', 'status']);
+
+        $buckets = [
+            'available'      => 0,
+            'occupied'       => 0,
+            'cleaning'       => 0,
+            'maintenance'    => 0,
+            'out_of_service' => 0,
+            'unknown'        => 0,
+        ];
+
+        $unknownStatuses = [];
+
+        foreach ($allActiveRooms as $room) {
+            $rawStatus = $room->status !== null ? strtolower(trim($room->status)) : '';
+
+            if ($rawStatus === '') {
+                // Pas de statut renseigné → considéré disponible par défaut
+                $buckets['available']++;
+                continue;
+            }
+
+            if (array_key_exists($rawStatus, self::STATUS_MAP)) {
+                $buckets[self::STATUS_MAP[$rawStatus]]++;
+            } else {
+                $buckets['unknown']++;
+                $unknownStatuses[$rawStatus] = ($unknownStatuses[$rawStatus] ?? 0) + 1;
+            }
+        }
+
+        if (!empty($unknownStatuses)) {
+            // On log au lieu de laisser fuiter silencieusement vers "disponible".
+            // Si ce log apparaît, il faut ajouter la valeur manquante à STATUS_MAP.
+            Log::warning('DashboardController: statuts de chambre non reconnus détectés', [
+                'unknown_statuses' => $unknownStatuses,
+            ]);
+        }
 
         $roomStats = [
-            'total' => Room::count(),
-            'available' => Room::where('status', 'available')->count(),
-            'occupied' => Room::where('status', 'occupied')->count(),
-            'cleaning' => Room::where('status', 'cleaning')->count(),
-            'maintenance' => Room::where('status', 'maintenance')->count(),
-            'out_of_order' => Room::where('status', 'out_of_order')->count(),
+            'total'          => $totalRooms,
+            'available'      => $buckets['available'],
+            'occupied'       => $buckets['occupied'],
+            'cleaning'       => $buckets['cleaning'],
+            'maintenance'    => $buckets['maintenance'],
+            'out_of_order'   => $buckets['out_of_service'], // clé conservée pour compat avec la vue existante
+            'unknown'        => $buckets['unknown'],
         ];
+
+        // Sanity check supplémentaire : le bucket 'occupied' (issu de rooms.status)
+        // doit correspondre au $occupiedRoomsCount calculé plus haut pour le KPI.
+        // S'ils divergent, c'est le signe d'un statut mal orthographié dans
+        // STATUS_MAP ou d'une incohérence de données à investiguer.
+        if ($buckets['occupied'] !== $occupiedRoomsCount) {
+            Log::warning('DashboardController: divergence entre le KPI occupation et le donut chambres', [
+                'kpi_occupied_count'   => $occupiedRoomsCount,
+                'donut_occupied_count' => $buckets['occupied'],
+            ]);
+        }
+
+        // Sanity check : la somme des buckets doit toujours égaler le total.
+        $sumCheck = $roomStats['available'] + $roomStats['occupied'] + $roomStats['cleaning']
+            + $roomStats['maintenance'] + $roomStats['out_of_order'] + $roomStats['unknown'];
+
+        if ($sumCheck !== $totalRooms) {
+            Log::error('DashboardController: incohérence dans le comptage des chambres', [
+                'total' => $totalRooms,
+                'sum'   => $sumCheck,
+                'roomStats' => $roomStats,
+            ]);
+        }
 
         // -----------------------------------------------------------------
         // 3. Activités récentes (fusion réservations / check-ins / paiements)
@@ -166,9 +290,16 @@ class DashboardController extends Controller
             $alerts[] = "{$departuresToday} départ" . ($departuresToday > 1 ? 's' : '') . " aujourd'hui";
         }
 
-        $maintenanceCount = $roomStats['maintenance'];
-        if ($maintenanceCount > 0) {
-            $alerts[] = "{$maintenanceCount} chambre" . ($maintenanceCount > 1 ? 's' : '') . " en maintenance";
+        if ($roomStats['maintenance'] > 0) {
+            $alerts[] = "{$roomStats['maintenance']} chambre" . ($roomStats['maintenance'] > 1 ? 's' : '') . " en maintenance";
+        }
+
+        if ($roomStats['out_of_order'] > 0) {
+            $alerts[] = "{$roomStats['out_of_order']} chambre" . ($roomStats['out_of_order'] > 1 ? 's' : '') . " hors service";
+        }
+
+        if ($roomStats['unknown'] > 0) {
+            $alerts[] = "{$roomStats['unknown']} chambre" . ($roomStats['unknown'] > 1 ? 's' : '') . " avec un statut non reconnu (à vérifier)";
         }
 
         $pendingReservations = Reservation::where('status', 'pending')->count();

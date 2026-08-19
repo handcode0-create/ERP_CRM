@@ -99,23 +99,150 @@
 
             <div class="flex flex-col sm:flex-row items-center gap-6 my-auto py-2">
                 <div class="relative w-32 h-32 flex-shrink-0 flex items-center justify-center">
+
                     @php
-                        $total = max($roomStats['total'], 1);
-                        $pctAvailable = round($roomStats['available'] / $total * 100, 2);
-                        $pctOccupied = round($roomStats['occupied'] / $total * 100, 2);
-                        $pctCleaning = round($roomStats['cleaning'] / $total * 100, 2);
-                        $pctMaintenance = round($roomStats['maintenance'] / $total * 100, 2);
+                        $total = max((int) $roomStats['total'], 1);
+
+                        $pctAvailable = ($roomStats['available'] / $total) * 100;
+                        $pctOccupied = ($roomStats['occupied'] / $total) * 100;
+                        $pctCleaning = ($roomStats['cleaning'] / $total) * 100;
+                        $pctMaintenance = ($roomStats['maintenance'] / $total) * 100;
+                        $pctOutOfOrder = ($roomStats['out_of_order'] / $total) * 100;
+                        $pctUnknown = (($roomStats['unknown'] ?? 0) / $total) * 100;
+
+                        $offsetAvailable = 0;
+                        $offsetOccupied = $offsetAvailable + $pctAvailable;
+                        $offsetCleaning = $offsetOccupied + $pctOccupied;
+                        $offsetMaintenance = $offsetCleaning + $pctCleaning;
+                        $offsetOutOfOrder = $offsetMaintenance + $pctMaintenance;
+                        $offsetUnknown = $offsetOutOfOrder + $pctOutOfOrder;
                     @endphp
-                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                        <path stroke-dasharray="{{ $pctAvailable }}, 100" stroke="#10b981" stroke-width="3.8" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                        <path stroke-dasharray="{{ $pctOccupied }}, 100" stroke-dashoffset="-{{ $pctAvailable }}" stroke="#3b82f6" stroke-width="3.8" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                        <path stroke-dasharray="{{ $pctCleaning }}, 100" stroke-dashoffset="-{{ $pctAvailable + $pctOccupied }}" stroke="#f59e0b" stroke-width="3.8" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                        <path stroke-dasharray="{{ $pctMaintenance }}, 100" stroke-dashoffset="-{{ $pctAvailable + $pctOccupied + $pctCleaning }}" stroke="#ef4444" stroke-width="3.8" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+
+                    <svg
+                        class="w-full h-full -rotate-90"
+                        viewBox="0 0 36 36"
+                        aria-label="Statut des chambres"
+                    >
+
+                        <!-- Fond -->
+                        <circle
+                            cx="18"
+                            cy="18"
+                            r="15.9155"
+                            pathLength="100"
+                            fill="none"
+                            stroke="var(--bg-elevated)"
+                            stroke-width="3.8"
+                        />
+
+                        <!-- Disponibles -->
+                        @if($pctAvailable > 0)
+                            <circle
+                                cx="18"
+                                cy="18"
+                                r="15.9155"
+                                pathLength="100"
+                                fill="none"
+                                stroke="#10b981"
+                                stroke-width="3.8"
+                                stroke-dasharray="{{ $pctAvailable }} {{ 100 - $pctAvailable }}"
+                                stroke-dashoffset="0"
+                            />
+                        @endif
+
+                        <!-- Occupées -->
+                        @if($pctOccupied > 0)
+                            <circle
+                                cx="18"
+                                cy="18"
+                                r="15.9155"
+                                pathLength="100"
+                                fill="none"
+                                stroke="#3b82f6"
+                                stroke-width="3.8"
+                                stroke-dasharray="{{ $pctOccupied }} {{ 100 - $pctOccupied }}"
+                                stroke-dashoffset="-{{ $offsetOccupied }}"
+                            />
+                        @endif
+
+                        <!-- Nettoyage -->
+                        @if($pctCleaning > 0)
+                            <circle
+                                cx="18"
+                                cy="18"
+                                r="15.9155"
+                                pathLength="100"
+                                fill="none"
+                                stroke="#f59e0b"
+                                stroke-width="3.8"
+                                stroke-dasharray="{{ $pctCleaning }} {{ 100 - $pctCleaning }}"
+                                stroke-dashoffset="-{{ $offsetCleaning }}"
+                            />
+                        @endif
+
+                        <!-- Maintenance -->
+                        @if($pctMaintenance > 0)
+                            <circle
+                                cx="18"
+                                cy="18"
+                                r="15.9155"
+                                pathLength="100"
+                                fill="none"
+                                stroke="#ef4444"
+                                stroke-width="3.8"
+                                stroke-dasharray="{{ $pctMaintenance }} {{ 100 - $pctMaintenance }}"
+                                stroke-dashoffset="-{{ $offsetMaintenance }}"
+                            />
+                        @endif
+
+                        <!-- Hors service -->
+                        @if($pctOutOfOrder > 0)
+                            <circle
+                                cx="18"
+                                cy="18"
+                                r="15.9155"
+                                pathLength="100"
+                                fill="none"
+                                stroke="#6b7280"
+                                stroke-width="3.8"
+                                stroke-dasharray="{{ $pctOutOfOrder }} {{ 100 - $pctOutOfOrder }}"
+                                stroke-dashoffset="-{{ $offsetOutOfOrder }}"
+                            />
+                        @endif
+
+                        <!-- Statut non reconnu (à surveiller) -->
+                        @if($pctUnknown > 0)
+                            <circle
+                                cx="18"
+                                cy="18"
+                                r="15.9155"
+                                pathLength="100"
+                                fill="none"
+                                stroke="#a855f7"
+                                stroke-width="3.8"
+                                stroke-dasharray="{{ $pctUnknown }} {{ 100 - $pctUnknown }}"
+                                stroke-dashoffset="-{{ $offsetUnknown }}"
+                            />
+                        @endif
+
                     </svg>
-                    <div class="absolute text-center">
-                        <span class="block text-lg font-bold text-content-primary leading-none">{{ $roomStats['total'] }}</span>
-                        <span class="text-[10px] text-content-secondary">Total</span>
+
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span
+                            class="text-lg font-bold leading-none"
+                            style="color: var(--text-primary);"
+                        >
+                            {{ $roomStats['total'] }}
+                        </span>
+
+                        <span
+                            class="text-[10px]"
+                            style="color: var(--text-secondary);"
+                        >
+                            Total
+                        </span>
                     </div>
+
                 </div>
 
                 <div class="space-y-1.5 text-xs w-full">
@@ -135,6 +262,18 @@
                         <span class="flex items-center text-content-secondary"><span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>Maintenance</span>
                         <span class="font-semibold text-content-primary">{{ $roomStats['maintenance'] }}</span>
                     </div>
+                    @if($roomStats['out_of_order'] > 0)
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center text-content-secondary"><span class="w-2 h-2 rounded-full bg-gray-500 mr-2"></span>Hors service</span>
+                        <span class="font-semibold text-content-primary">{{ $roomStats['out_of_order'] }}</span>
+                    </div>
+                    @endif
+                    @if(($roomStats['unknown'] ?? 0) > 0)
+                    <div class="flex items-center justify-between" title="Statut de chambre non reconnu — vérifier l'enum en base et STATUS_MAP dans DashboardController">
+                        <span class="flex items-center text-content-secondary"><span class="w-2 h-2 rounded-full bg-purple-500 mr-2"></span>À vérifier</span>
+                        <span class="font-semibold text-content-primary">{{ $roomStats['unknown'] }}</span>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -242,69 +381,86 @@
 
     </div>
 
-    {{-- MODAL : Toutes les Activités Récentes (Mobile-first : responsive w-full et max-h) --}}
-    <div x-show="activeModal === 'activities'" 
-         x-cloak
-         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-         @keydown.escape.window="activeModal = null">
-        <div class="bg-bg-surface border border-border-subtle rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden"
-             @click.outside="activeModal = null">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-border-subtle">
-                <h3 class="text-sm font-semibold text-content-primary">Toutes les activités récentes</h3>
-                <button type="button" @click="activeModal = null" class="text-content-secondary hover:text-content-primary">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="p-5 overflow-y-auto space-y-4 text-xs">
-                @forelse($activities as $activity)
-                <div class="flex items-start gap-3 pb-3 border-b border-border-subtle last:border-b-0 last:pb-0">
-                    <div class="w-8 h-8 rounded-lg {{ $activity['bg_class'] }} {{ $activity['text_class'] }} flex items-center justify-center shrink-0 mt-0.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-medium text-content-primary">{{ $activity['title'] }}</p>
-                        <p class="text-xs text-content-secondary">{{ $activity['desc'] }}</p>
-                    </div>
-                    <span class="text-xs text-content-secondary shrink-0">{{ $activity['time'] }}</span>
+    {{--
+        MODALS "Voir tout"
+        -------------------
+        Fix appliqué : x-teleport="body" déplace ces éléments pour qu'ils
+        deviennent des enfants DIRECTS de <body> au rendu. Ça les sort
+        complètement de la pile d'empilement (stacking context) créée par
+        n'importe quel parent — topbar fixed, sidebar fixed, overflow-hidden
+        sur une carte parente, etc. C'est la façon la plus robuste de
+        garantir qu'une modal Alpine reste visible peu importe le CSS du
+        reste du layout, sans avoir à connaître/deviner le z-index exact du
+        topbar ou de la sidebar.
+    --}}
+
+    {{-- MODAL : Toutes les Activités Récentes --}}
+    <template x-teleport="body">
+        <div x-show="activeModal === 'activities'"
+             x-cloak
+             class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+             @keydown.escape.window="activeModal = null">
+            <div class="bg-bg-surface border border-border-subtle rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden"
+                 @click.outside="activeModal = null">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-border-subtle">
+                    <h3 class="text-sm font-semibold text-content-primary">Toutes les activités récentes</h3>
+                    <button type="button" @click="activeModal = null" class="text-content-secondary hover:text-content-primary">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
-                @empty
-                    <p class="text-content-secondary text-center py-4">Aucune activité pour le moment.</p>
-                @endforelse
-            </div>
-            <div class="flex justify-end px-5 py-3 border-t border-border-subtle bg-bg-surface">
-                <button type="button" @click="activeModal = null" class="px-4 py-2 bg-brand-navy text-white text-xs rounded-lg font-semibold hover:opacity-90">Fermer</button>
+                <div class="p-5 overflow-y-auto space-y-4 text-xs">
+                    @forelse($activities as $activity)
+                    <div class="flex items-start gap-3 pb-3 border-b border-border-subtle last:border-b-0 last:pb-0">
+                        <div class="w-8 h-8 rounded-lg {{ $activity['bg_class'] }} {{ $activity['text_class'] }} flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-content-primary">{{ $activity['title'] }}</p>
+                            <p class="text-xs text-content-secondary">{{ $activity['desc'] }}</p>
+                        </div>
+                        <span class="text-xs text-content-secondary shrink-0">{{ $activity['time'] }}</span>
+                    </div>
+                    @empty
+                        <p class="text-content-secondary text-center py-4">Aucune activité pour le moment.</p>
+                    @endforelse
+                </div>
+                <div class="flex justify-end px-5 py-3 border-t border-border-subtle bg-bg-surface">
+                    <button type="button" @click="activeModal = null" class="px-4 py-2 bg-brand-navy text-white text-xs rounded-lg font-semibold hover:opacity-90">Fermer</button>
+                </div>
             </div>
         </div>
-    </div>
+    </template>
 
     {{-- MODAL : Toutes les Alertes --}}
-    <div x-show="activeModal === 'alerts'" 
-         x-cloak
-         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-         @keydown.escape.window="activeModal = null">
-        <div class="bg-bg-surface border border-border-subtle rounded-xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden"
-             @click.outside="activeModal = null">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-border-subtle">
-                <h3 class="text-sm font-semibold text-content-primary">Toutes les alertes</h3>
-                <button type="button" @click="activeModal = null" class="text-content-secondary hover:text-content-primary">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="p-5 overflow-y-auto space-y-3 text-xs">
-                @forelse($alerts as $alert)
-                    <div class="flex items-center gap-3 p-3 rounded-lg bg-amber-500/10 text-amber-600 font-medium">
-                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                        <span>{{ $alert }}</span>
-                    </div>
-                @empty
-                    <span class="text-content-secondary">Aucune alerte.</span>
-                @endforelse
-            </div>
-            <div class="flex justify-end px-5 py-3 border-t border-border-subtle bg-bg-surface">
-                <button type="button" @click="activeModal = null" class="px-4 py-2 bg-brand-navy text-white text-xs rounded-lg font-semibold hover:opacity-90">Fermer</button>
+    <template x-teleport="body">
+        <div x-show="activeModal === 'alerts'"
+             x-cloak
+             class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+             @keydown.escape.window="activeModal = null">
+            <div class="bg-bg-surface border border-border-subtle rounded-xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden"
+                 @click.outside="activeModal = null">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-border-subtle">
+                    <h3 class="text-sm font-semibold text-content-primary">Toutes les alertes</h3>
+                    <button type="button" @click="activeModal = null" class="text-content-secondary hover:text-content-primary">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto space-y-3 text-xs">
+                    @forelse($alerts as $alert)
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-amber-500/10 text-amber-600 font-medium">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <span>{{ $alert }}</span>
+                        </div>
+                    @empty
+                        <span class="text-content-secondary">Aucune alerte.</span>
+                    @endforelse
+                </div>
+                <div class="flex justify-end px-5 py-3 border-t border-border-subtle bg-bg-surface">
+                    <button type="button" @click="activeModal = null" class="px-4 py-2 bg-brand-navy text-white text-xs rounded-lg font-semibold hover:opacity-90">Fermer</button>
+                </div>
             </div>
         </div>
-    </div>
+    </template>
 
 </div>
 @endsection
